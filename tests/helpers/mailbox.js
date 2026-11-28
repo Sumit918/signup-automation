@@ -3,7 +3,7 @@ const jsonHeaders = { 'Content-Type': 'application/json', Accept: 'application/j
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Safe request: returns { status, data } and never throws on empty/non-JSON bodies
+// Safe request: returns { status, ok, data, raw } and never throws on empty/non-JSON bodies
 async function request(url, options = {}) {
   const res = await fetch(url, options);
   const raw = await res.text();
@@ -26,7 +26,9 @@ function toList(data) {
 export async function createMailbox() {
   const domainsRes = await request(`${API}/domains`, { headers: { Accept: 'application/json' } });
   const domains = toList(domainsRes.data);
-  if (!domains.length) throw new Error(`Could not load mail domains (status ${domainsRes.status})`);
+  if (!domains.length) {
+    throw new Error(`Could not load mail domains (status ${domainsRes.status})`);
+  }
 
   const address = `qa${Date.now()}@${domains[0].domain}`;
   const password = 'Mail@12345';

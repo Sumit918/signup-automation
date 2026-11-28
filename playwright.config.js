@@ -8,9 +8,9 @@ module.exports = defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'https://authorized-partner.vercel.app',
-    headless: false,
-    launchOptions: { slowMo: 300 },
-    video: 'on',
+    headless: false,                 
+    launchOptions: { slowMo: 300 },  
+    video: 'on',                     
     screenshot: 'on',
     trace: 'on',
     viewport: { width: 1280, height: 800 },

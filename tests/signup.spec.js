@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import { execFileSync } from 'child_process';
+import ffmpegPath from 'ffmpeg-static';
 import { createMailbox, waitForOtp } from './helpers/mailbox.js';
 
 // Unique data on every run so "already exists" errors never happen
@@ -93,6 +95,32 @@ async function pickOption(page, trigger, text) {
   await page.waitForTimeout(300);
   await page.keyboard.press('Escape'); // closes lists that stay open after selecting
 }
+
+// After the test, turn Playwright's .webm recording into demo_video.mp4
+test.afterEach(async ({ page }) => {
+  const video = page.video();
+  if (!video) return;
+
+  await page.close(); // the recording is only finished once the page is closed
+  const webm = await video.path();
+  const mp4 = path.join(process.cwd(), 'demo_video.mp4');
+
+  try {
+    try {
+      execFileSync(
+        ffmpegPath,
+        ['-y', '-i', webm, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', mp4],
+        { stdio: 'ignore' }
+      );
+    } catch {
+      // Some ffmpeg builds lack the H.264 encoder: retry with defaults
+      execFileSync(ffmpegPath, ['-y', '-i', webm, mp4], { stdio: 'ignore' });
+    }
+    console.log('Video saved:', mp4);
+  } catch (err) {
+    console.log('Could not create mp4:', err.message);
+  }
+});
 
 test('Complete agency signup flow', async ({ page }) => {
   // Temporary inbox so the OTP email can be read automatically
